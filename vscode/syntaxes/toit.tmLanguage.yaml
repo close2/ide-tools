@@ -155,7 +155,7 @@ repository:
       - include: "#state-section"
       # The methods with a special meaning.
       - name: meta.member.toit
-        begin: ^(\s+)(enter|leave|run)(?=\s*:)
+        begin: ^(\s+)((?:enter|leave|run)(?=\s*:)|after(?=\s+--))
         while: ^(?=\1\s+\S|\s*$)
         beginCaptures:
           2:

@@ -210,6 +210,7 @@ syntax region toitStateMember start=/\v^\z(\s+)[^ a-zA-Z_\/]/me=e-1 end=/\v^(\z1
 syntax region toitStateMember matchgroup=toitMemberName start=/\v^\z(\s+)[a-zA-Z_][a-zA-Z0-9_-]*[=]?/ end=/\v^(\z1\s+\S|\s*$)@!/ contained contains=TOP
 syntax region toitStateMember matchgroup=toitKeyword start=/\v^\z(\s+)(constructor|abstract|static|operator)>/ end=/\v^(\z1\s+\S|\s*$)@!/ contained contains=TOP
 syntax region toitStateHook matchgroup=toitKeyword start=/\v^\z(\s+)(enter|leave|run)\ze\s*:/ end=/\v^(\z1\s+\S|\s*$)@!/ contained contains=TOP
+syntax region toitStateHook matchgroup=toitKeyword start=/\v^\z(\s+)after\ze\s+--/ end=/\v^(\z1\s+\S|\s*$)@!/ contained contains=TOP
 
 " Defined after the members, so that it has a higher priority.
 syntax region toitState matchgroup=toitStateKeyword start=/\v^\z(\s+)(initial\s+)?state\ze\s+\h/ end=/\v^(\z1\s+\S|\s*$)@!/ contained contains=toitStateName,toitComment,toitMultiComment,toitOperator,toitNamedArgument,toitNumber,toitString,toitBool,toitNull,toitShortType,toitClassIdentifier,toitStateMember,toitStateHook,toitState
