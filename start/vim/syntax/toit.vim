@@ -200,6 +200,28 @@ highlight link toitOperatorKeyword Keyword
 
 syntax region toitMemberDeclaration start=/\v^  [^ ]@=/ end=/\v(^ ? ?[a-zA-Z0-9_-])@=/ contained contains=toitComment,toitMultiComment,toitKeyword,toitOperatorKeyword,toitConstructorName,toitMemberName,toitOperatorMemberName
 
+" Statemachines. States can contain other states, so members can have any indentation.
+" Everything that is indented more than the start of a region ('\z1') belongs to it.
+" 'state', 'become', ... are only keywords where they have a special meaning.
+syntax region toitStatemachine matchgroup=toitStructure start=/\v^statemachine\ze\s+\h/ end=/\v^[^ ]@=/ contains=toitComment,toitMultiComment,toitKeyword,toitClassIdentifier,toitStateMember,toitState
+
+" The first of these regions is for operators, or for whatever else isn't a name.
+syntax region toitStateMember start=/\v^\z(\s+)[^ a-zA-Z_\/]/me=e-1 end=/\v^(\z1\s+\S|\s*$)@!/ contained contains=TOP
+syntax region toitStateMember matchgroup=toitMemberName start=/\v^\z(\s+)[a-zA-Z_][a-zA-Z0-9_-]*[=]?/ end=/\v^(\z1\s+\S|\s*$)@!/ contained contains=TOP
+syntax region toitStateMember matchgroup=toitKeyword start=/\v^\z(\s+)(constructor|abstract|static|operator)>/ end=/\v^(\z1\s+\S|\s*$)@!/ contained contains=TOP
+syntax region toitStateHook matchgroup=toitKeyword start=/\v^\z(\s+)(enter|leave|run)\ze\s*:/ end=/\v^(\z1\s+\S|\s*$)@!/ contained contains=TOP
+
+" Defined after the members, so that it has a higher priority.
+syntax region toitState matchgroup=toitStateKeyword start=/\v^\z(\s+)(initial\s+)?state\ze\s+\h/ end=/\v^(\z1\s+\S|\s*$)@!/ contained contains=toitStateName,toitComment,toitMultiComment,toitOperator,toitNamedArgument,toitNumber,toitString,toitBool,toitNull,toitShortType,toitClassIdentifier,toitStateMember,toitStateHook,toitState
+highlight link toitStateKeyword Keyword
+syntax match toitStateName /\v(<state\s+)@<=[a-zA-Z_][a-zA-Z0-9_-]*/ contained
+syntax match toitBecomeTarget /\v[a-zA-Z_][a-zA-Z0-9_-]*/ contained
+highlight link toitStateName Structure
+
+syntax match toitBecome /\v[a-zA-Z0-9_.-]@<!become\ze\s+\h/ contained containedin=toitStateMember,toitStateHook nextgroup=toitBecomeTarget skipwhite
+highlight link toitBecome Keyword
+highlight link toitBecomeTarget Structure
+
 "syntax match toitTodo "TODO|FIXME" containedin=toitComment
 syntax match toitTodo /\v\_.<(TODO|FIXME).*/hs=s+1 containedin=toitComment
 highlight link toitTodo Todo
