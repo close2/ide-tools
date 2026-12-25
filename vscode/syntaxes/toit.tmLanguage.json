@@ -17,6 +17,9 @@
       "include": "#class-section"
     },
     {
+      "include": "#statemachine-section"
+    },
+    {
       "include": "#toplevel-section"
     }
   ],
@@ -150,6 +153,147 @@
               "include": "#type-name"
             }
           ]
+        }
+      ]
+    },
+    "statemachine-section": {
+      "name": "meta.class.toit",
+      "begin": "^(statemachine)\\s+([\\p{L}_][\\w-]*)",
+      "end": "^(?=[^\\s/]|/[^/*])",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.toit"
+        },
+        "2": {
+          "name": "storage.type.class.toit"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#state-section"
+        },
+        {
+          "include": "#statemachine-member-section"
+        },
+        {
+          "name": "keyword.control.implements.toit",
+          "match": "\\b(?<!\\w-)implements(?!-)\\b"
+        },
+        {
+          "include": "#type-name"
+        }
+      ]
+    },
+    "state-section": {
+      "name": "meta.state.toit",
+      "begin": "^(\\s+)(?:(initial)\\s+)?(state)\\s+([\\p{L}_][\\w-]*)",
+      "while": "^(?=\\1\\s+\\S|\\s*$)",
+      "beginCaptures": {
+        "2": {
+          "name": "keyword.control.toit"
+        },
+        "3": {
+          "name": "keyword.control.toit"
+        },
+        "4": {
+          "name": "storage.type.class.toit"
+        }
+      },
+      "patterns": [
+        {
+          "name": "meta.state.body",
+          "begin": ":(?![\\p{L}_])",
+          "end": "(?!)",
+          "patterns": [
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#state-section"
+            },
+            {
+              "name": "meta.member.toit",
+              "begin": "^(\\s+)(enter|leave|run)(?=\\s*:)",
+              "while": "^(?=\\1\\s+\\S|\\s*$)",
+              "beginCaptures": {
+                "2": {
+                  "name": "keyword.control.toit"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "#statemachine-expressions"
+                }
+              ]
+            },
+            {
+              "include": "#statemachine-member-section"
+            }
+          ]
+        },
+        {
+          "include": "#signature-part2"
+        }
+      ]
+    },
+    "statemachine-member-section": {
+      "name": "meta.member.toit",
+      "begin": "^(\\s+)(?:(static|abstract|operator)\\s+)?(?:(constructor)(?!-)\\b(\\.[\\p{L}_][\\w-]*)?|([\\p{L}_][\\w-]*[=]?|==|<<|>>>|>>|<=|>=|<|>|\\+|-|\\*|/(?![/*])|%|\\^|&|\\||\\[\\]\\=|\\[\\]|\\[\\.\\.\\]))",
+      "while": "^(?=\\1\\s+\\S|\\s*$)",
+      "beginCaptures": {
+        "2": {
+          "name": "keyword.control.toit"
+        },
+        "3": {
+          "name": "keyword.control.toit"
+        },
+        "4": {
+          "name": "storage.type.function"
+        },
+        "5": {
+          "name": "storage.type.function"
+        }
+      },
+      "patterns": [
+        {
+          "name": "meta.member.body",
+          "begin": "(:=|::=)|(:)(?![\\p{L}_])",
+          "end": "(?!)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.toit"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#statemachine-expressions"
+            }
+          ]
+        },
+        {
+          "include": "#signature-part2"
+        }
+      ]
+    },
+    "statemachine-expressions": {
+      "patterns": [
+        {
+          "name": "meta.become.toit",
+          "match": "(?<![\\w.-])(become)\\s+([\\p{L}_][\\w-]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.toit"
+            },
+            "2": {
+              "name": "storage.type.class.toit"
+            }
+          }
+        },
+        {
+          "include": "#expressions"
         }
       ]
     },

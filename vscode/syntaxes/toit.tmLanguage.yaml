@@ -30,6 +30,7 @@ patterns:
 - include: "#import-section"
 - include: "#export-section"
 - include: "#class-section"
+- include: "#statemachine-section"
 - include: "#toplevel-section"
 
 repository:
@@ -111,6 +112,96 @@ repository:
       - name: keyword.control.with.toit
         match: \bwith\b
       - include: "#type-name"
+
+  # Unlike 'class', 'statemachine' is only a keyword if a name follows.
+  statemachine-section:
+    name: meta.class.toit
+    begin: ^(statemachine)\s+([\p{L}_][\w-]*)
+    end: ^(?=[^\s/]|/[^/*])        # Ends with a non-indented different section. (Note the negative look-ahead to avoid consuming the next token).
+    beginCaptures:
+      1:
+        name: keyword.control.toit
+      2:
+        name: storage.type.class.toit
+    patterns:
+    - include: "#comment"
+    - include: "#state-section"
+    - include: "#statemachine-member-section"
+    - name: keyword.control.implements.toit
+      match: \b(?<!\w-)implements(?!-)\b
+    - include: "#type-name"
+
+  # States can contain other states. Therefore, their members can have any indentation.
+  # The 'while' patterns ensure that everything with a bigger indentation belongs to the
+  # state or the member. They end all nested patterns, too.
+  state-section:
+    name: meta.state.toit
+    begin: ^(\s+)(?:(initial)\s+)?(state)\s+([\p{L}_][\w-]*)
+    while: ^(?=\1\s+\S|\s*$)
+    beginCaptures:
+      2:
+        name: keyword.control.toit
+      3:
+        name: keyword.control.toit
+      4:
+        name: storage.type.class.toit
+    patterns:
+    - name: meta.state.body
+      # Is ended by the 'while' of the state.
+      begin: :(?![\p{L}_])
+      end: (?!)
+      patterns:
+      - include: "#comment"
+      - include: "#state-section"
+      # The methods with a special meaning.
+      - name: meta.member.toit
+        begin: ^(\s+)(enter|leave|run)(?=\s*:)
+        while: ^(?=\1\s+\S|\s*$)
+        beginCaptures:
+          2:
+            name: keyword.control.toit
+        patterns:
+        - include: "#statemachine-expressions"
+      - include: "#statemachine-member-section"
+    - include: "#signature-part2"
+
+  # Same as 'member-section', but for any indentation.
+  statemachine-member-section:
+    name: meta.member.toit
+    begin: ^(\s+)(?:(static|abstract|operator)\s+)?(?:(constructor)(?!-)\b(\.[\p{L}_][\w-]*)?|([\p{L}_][\w-]*[=]?|==|<<|>>>|>>|<=|>=|<|>|\+|-|\*|/(?![/*])|%|\^|&|\||\[\]\=|\[\]|\[\.\.\]))
+    while: ^(?=\1\s+\S|\s*$)
+    beginCaptures:
+      2:
+        name: keyword.control.toit
+      3:
+        name: keyword.control.toit
+      4:
+        name: storage.type.function
+      5:
+        name: storage.type.function
+    patterns:
+    - name: meta.member.body
+      # Starts with a ":" (unless that's for a block), or with a `:=` or `::=` (a field).
+      # Is ended by the 'while' of the member.
+      begin: (:=|::=)|(:)(?![\p{L}_])
+      end: (?!)
+      beginCaptures:
+        1:
+          name: keyword.control.toit
+      patterns:
+      - include: "#statemachine-expressions"
+    - include: "#signature-part2"
+
+  statemachine-expressions:
+    patterns:
+    - name: meta.become.toit
+      match: (?<![\w.-])(become)\s+([\p{L}_][\w-]*)
+      captures:
+        1:
+          name: keyword.control.toit
+        2:
+          name: storage.type.class.toit
+    - include: "#expressions"
 
   toplevel-section:
     name: meta.toplevel.toit
